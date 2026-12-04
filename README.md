@@ -17,7 +17,7 @@ python main.py
 Necesitas micrófono e internet (usa el reconocimiento de voz y el traductor de Google).
 
 ## Cómo funciona
-`speech_recognition` convierte tu voz en texto, `deep_translator` traduce la palabra al inglés y se comparan ambos en minúsculas.
+`sounddevice` y `scipy` graban tu voz, `speech_recognition` la convierte en texto, `googletrans` traduce la palabra al inglés y se comparan ambos en minúsculas.
 
 ## Mejoras posibles
 Más palabras por nivel, otros idiomas y un ranking de puntuaciones.

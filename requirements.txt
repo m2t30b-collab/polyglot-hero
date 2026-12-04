@@ -1,3 +1,4 @@
+sounddevice
+scipy
 SpeechRecognition
-PyAudio
-deep-translator
+googletrans==4.0.0rc1

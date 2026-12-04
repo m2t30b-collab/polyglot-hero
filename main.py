@@ -1,6 +1,10 @@
+import asyncio
 import random
+
+import sounddevice as sd
 import speech_recognition as sr
-from deep_translator import GoogleTranslator
+from googletrans import Translator
+from scipy.io.wavfile import write
 
 words_by_level = {
     "facil": ["gato", "perro", "manzana", "leche", "sol"],
@@ -8,7 +12,19 @@ words_by_level = {
     "dificil": ["tecnologia", "universidad", "informacion", "pronunciacion", "imaginacion"]
 }
 
+SAMPLE_RATE = 44100
+SECONDS = 4
+FILENAME = "grabacion.wav"
+
 recognizer = sr.Recognizer()
+translator = Translator()
+
+
+def translate_to_english(word):
+    result = translator.translate(word, src="es", dest="en")
+    if asyncio.iscoroutine(result):
+        result = asyncio.run(result)
+    return result.text.lower()
 
 
 def choose_level():
@@ -22,13 +38,16 @@ def choose_level():
         print("❌ Nivel no válido, intenta de nuevo.")
 
 
-def listen():
-    with sr.Microphone() as source:
-        recognizer.adjust_for_ambient_noise(source)
-        print("🎙️ Habla ahora...")
-        audio = recognizer.listen(source)
+def record_and_recognize():
+    print("🎙️ Habla ahora... (" + str(SECONDS) + " segundos)")
+    audio = sd.rec(int(SECONDS * SAMPLE_RATE), samplerate=SAMPLE_RATE, channels=1, dtype="int16")
+    sd.wait()
+    write(FILENAME, SAMPLE_RATE, audio)
+
+    with sr.AudioFile(FILENAME) as source:
+        data = recognizer.record(source)
     try:
-        return recognizer.recognize_google(audio, language="en-US")
+        return recognizer.recognize_google(data, language="en-US")
     except (sr.UnknownValueError, sr.RequestError):
         return ""
 
@@ -41,11 +60,11 @@ def play():
 
     while errors < 3:
         word = random.choice(words_by_level[level])
-        translated = GoogleTranslator(source="es", target="en").translate(word).lower()
+        translated = translate_to_english(word)
         print("\n📖 Palabra en español: " + word)
         print("🗣️ Dila en inglés")
 
-        recognized = listen()
+        recognized = record_and_recognize()
         recognized = recognized.lower()
         print("👂 Dijiste: " + recognized)
 
